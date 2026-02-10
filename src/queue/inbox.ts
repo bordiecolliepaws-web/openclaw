@@ -13,6 +13,21 @@ import type { InboxItem, InboxItemInsert, QueueStats } from "./types.js";
 const DEFAULT_DB_PATH = ".openclaw/data/inbox.sqlite";
 const DEFAULT_LOCK_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 
+/** Map a raw SQLite row (snake_case) to InboxItem (camelCase). */
+function mapRow(row: Record<string, unknown>): InboxItem {
+  return {
+    id: row.id as number,
+    conversationKey: row.conversation_key as string,
+    messagePayload: row.message_payload as string,
+    status: row.status as InboxItem["status"],
+    lockedUntil: (row.locked_until as number | null) ?? null,
+    createdAt: row.created_at as number,
+    updatedAt: row.updated_at as number,
+    retries: row.retries as number,
+    errorMessage: (row.error_message as string | null) ?? null,
+  };
+}
+
 let db: Database.Database | null = null;
 let dbPath: string | null = null;
 
@@ -114,11 +129,12 @@ export function getPendingConversations(): string[] {
   const rows = inbox
     .prepare(
       `
-    SELECT DISTINCT conversation_key 
+    SELECT conversation_key, MIN(created_at) as earliest
     FROM inbox_items 
     WHERE status = 'pending' 
        OR (status = 'processing' AND locked_until < ?)
-    ORDER BY MIN(created_at)
+    GROUP BY conversation_key
+    ORDER BY earliest
   `,
     )
     .all(now) as Array<{ conversation_key: string }>;
@@ -150,11 +166,13 @@ export function acquireLock(
       LIMIT 1
     `,
       )
-      .get(conversationKey, now) as InboxItem | undefined;
+      .get(conversationKey, now) as Record<string, unknown> | undefined;
 
     if (!row) {
       return null;
     }
+
+    const item = mapRow(row);
 
     // Acquire lock
     inbox
@@ -165,10 +183,10 @@ export function acquireLock(
       WHERE id = ?
     `,
       )
-      .run(now + lockTimeoutMs, now, row.id);
+      .run(now + lockTimeoutMs, now, item.id);
 
     return {
-      ...row,
+      ...item,
       lockedUntil: now + lockTimeoutMs,
       status: "processing" as const,
       updatedAt: now,
@@ -304,7 +322,8 @@ export function getConversationItems(conversationKey: string): InboxItem[] {
     ORDER BY created_at ASC
   `,
     )
-    .all(conversationKey) as InboxItem[];
+    .all(conversationKey)
+    .map((row) => mapRow(row as Record<string, unknown>));
 }
 
 /**
@@ -319,7 +338,7 @@ export function cleanupOldItems(maxAgeMs: number = 24 * 60 * 60 * 1000): number 
       `
     DELETE FROM inbox_items 
     WHERE status IN ('completed', 'failed') 
-      AND updated_at < ?
+      AND updated_at <= ?
   `,
     )
     .run(cutoff);

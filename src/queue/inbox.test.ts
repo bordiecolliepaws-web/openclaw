@@ -91,10 +91,15 @@ describe("acquireLock", () => {
   test("reacquires lock after expiry", () => {
     setup();
     enqueue({ conversationKey: "conv:1", messagePayload: "{}" });
-    // Lock with 1ms timeout so it expires immediately
-    const first = acquireLock("conv:1", 1);
+    // Lock with 0ms timeout so it expires immediately
+    const first = acquireLock("conv:1", 0);
     expect(first).not.toBeNull();
-    // Wait a tiny bit for lock to expire
+    // locked_until = now + 0 = now, and check is locked_until < now
+    // We need time to advance by at least 1ms
+    const start = Date.now();
+    while (Date.now() === start) {
+      /* spin */
+    }
     const second = acquireLock("conv:1", 60000);
     expect(second).not.toBeNull();
     expect(second!.id).toBe(first!.id);
