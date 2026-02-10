@@ -91,6 +91,21 @@ const MemorySchema = z
   .strict()
   .optional();
 
+const InboxQueueSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    ackMessage: z.string().optional(),
+    ackDelayMs: z.number().int().nonnegative().optional(),
+    lockTimeoutMs: z.number().int().positive().optional(),
+    maxRetries: z.number().int().nonnegative().optional(),
+    channels: z.array(z.string()).optional(),
+    dbPath: z.string().optional(),
+    skipAckForMedia: z.boolean().optional(),
+    skipAckForReplies: z.boolean().optional(),
+  })
+  .strict()
+  .optional();
+
 export const OpenClawSchema = z
   .object({
     meta: z
@@ -513,6 +528,7 @@ export const OpenClawSchema = z
       .strict()
       .optional(),
     memory: MemorySchema,
+    inboxQueue: InboxQueueSchema,
     skills: z
       .object({
         allowBundled: z.array(z.string()).optional(),
