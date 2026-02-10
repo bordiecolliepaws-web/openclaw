@@ -9,12 +9,15 @@ import {
   createInboundDebouncer,
   resolveInboundDebounceMs,
 } from "../../auto-reply/inbound-debounce.js";
+import { loadConfig } from "../../config/config.js";
 import { danger } from "../../globals.js";
+import { buildConversationKey, enqueueMessage } from "../../queue/index.js";
+import { sendMessageDiscord } from "../send.outbound.js";
 import { preflightDiscordMessage } from "./message-handler.preflight.js";
 import { processDiscordMessage } from "./message-handler.process.js";
 import { resolveDiscordMessageText } from "./message-utils.js";
 
-type LoadedConfig = ReturnType<typeof import("../../config/config.js").loadConfig>;
+type LoadedConfig = ReturnType<typeof loadConfig>;
 type DiscordConfig = NonNullable<
   import("../../config/config.js").OpenClawConfig["channels"]
 >["discord"];
@@ -85,6 +88,45 @@ export function createDiscordMessageHandler(params: {
         if (!ctx) {
           return;
         }
+        const cfg = loadConfig();
+        if (cfg.inboxQueue?.enabled === true) {
+          await sendMessageDiscord(
+            `channel:${ctx.message.channelId}`,
+            cfg.inboxQueue.ackMessage || "On it — give me a moment.",
+            {
+              token: params.token,
+              rest: ctx.client.rest,
+              accountId: params.accountId,
+            },
+          );
+          enqueueMessage({
+            channel: "discord",
+            accountId: params.accountId,
+            conversationKey: buildConversationKey({
+              channel: "discord",
+              accountId: params.accountId,
+              targetId: ctx.message.channelId,
+              threadId: ctx.threadChannel?.id ?? undefined,
+            }),
+            body: ctx.messageText,
+            rawBody: ctx.baseText,
+            senderId: ctx.sender.id,
+            senderName: ctx.sender.name ?? undefined,
+            senderUsername: ctx.sender.tag ?? undefined,
+            from: `discord:${ctx.sender.id}`,
+            to: `channel:${ctx.message.channelId}`,
+            sessionKey: ctx.route.sessionKey,
+            messageId: ctx.message.id,
+            timestamp: Date.parse(ctx.message.timestamp) || Date.now(),
+            isGroup: !ctx.isDirectMessage,
+            wasMentioned: ctx.wasMentioned,
+            guildId: ctx.data.guild_id ?? undefined,
+            channelId: ctx.message.channelId,
+            threadId: ctx.threadChannel?.id ?? undefined,
+            handlerContext: ctx as unknown as Record<string, unknown>,
+          });
+          return;
+        }
         await processDiscordMessage(ctx);
         return;
       }
@@ -128,6 +170,45 @@ export function createDiscordMessageHandler(params: {
           ctxBatch.MessageSidFirst = ids[0];
           ctxBatch.MessageSidLast = ids[ids.length - 1];
         }
+      }
+      const cfg = loadConfig();
+      if (cfg.inboxQueue?.enabled === true) {
+        await sendMessageDiscord(
+          `channel:${ctx.message.channelId}`,
+          cfg.inboxQueue.ackMessage || "On it — give me a moment.",
+          {
+            token: params.token,
+            rest: ctx.client.rest,
+            accountId: params.accountId,
+          },
+        );
+        enqueueMessage({
+          channel: "discord",
+          accountId: params.accountId,
+          conversationKey: buildConversationKey({
+            channel: "discord",
+            accountId: params.accountId,
+            targetId: ctx.message.channelId,
+            threadId: ctx.threadChannel?.id ?? undefined,
+          }),
+          body: ctx.messageText,
+          rawBody: ctx.baseText,
+          senderId: ctx.sender.id,
+          senderName: ctx.sender.name ?? undefined,
+          senderUsername: ctx.sender.tag ?? undefined,
+          from: `discord:${ctx.sender.id}`,
+          to: `channel:${ctx.message.channelId}`,
+          sessionKey: ctx.route.sessionKey,
+          messageId: ctx.message.id,
+          timestamp: Date.parse(ctx.message.timestamp) || Date.now(),
+          isGroup: !ctx.isDirectMessage,
+          wasMentioned: ctx.wasMentioned,
+          guildId: ctx.data.guild_id ?? undefined,
+          channelId: ctx.message.channelId,
+          threadId: ctx.threadChannel?.id ?? undefined,
+          handlerContext: ctx as unknown as Record<string, unknown>,
+        });
+        return;
       }
       await processDiscordMessage(ctx);
     },
