@@ -3,6 +3,7 @@ import type { DiscordMessagePreflightContext } from "../discord/monitor/message-
 import type { QueueConfig } from "../queue/types.js";
 import { processDiscordMessage } from "../discord/monitor/message-handler.process.js";
 import { logVerbose } from "../globals.js";
+import { startProactiveTaskWorker } from "../queue/proactive-worker.js";
 import { startWorker, type MessageProcessor } from "../queue/worker.js";
 
 export function startInboxQueueWorker(cfg: OpenClawConfig): void {
@@ -41,4 +42,5 @@ export function startInboxQueueWorker(cfg: OpenClawConfig): void {
   };
 
   startWorker(processor, queueConfig);
+  startProactiveTaskWorker(cfg);
 }

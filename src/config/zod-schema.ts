@@ -102,6 +102,34 @@ const InboxQueueSchema = z
     dbPath: z.string().optional(),
     skipAckForMedia: z.boolean().optional(),
     skipAckForReplies: z.boolean().optional(),
+    triage: z
+      .object({
+        enabled: z.boolean().optional(),
+        model: z.string().optional(),
+        timeoutMs: z.number().int().positive().optional(),
+        fallback: z.literal("immediate").optional(),
+        baseUrl: z.string().optional(),
+      })
+      .strict()
+      .optional(),
+    taskCard: z
+      .object({
+        editInPlace: z.boolean().optional(),
+        showProgress: z.boolean().optional(),
+      })
+      .strict()
+      .optional(),
+    worker: z
+      .object({
+        enabled: z.boolean().optional(),
+        pollIntervalMs: z.number().int().positive().optional(),
+        maxConcurrent: z.number().int().positive().optional(),
+        executionMode: z
+          .union([z.literal("direct"), z.literal("subagent"), z.literal("codex")])
+          .optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
   .optional();

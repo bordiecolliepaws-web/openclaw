@@ -20,6 +20,45 @@ export type QueueModeByProvider = {
   webchat?: QueueMode;
 };
 
+export type InboxQueueTriageConfig = {
+  /** Enable smart triage classification. Default: false */
+  enabled?: boolean;
+
+  /** Ollama model used for triage. Default: "ollama/llama3.2:3b" */
+  model?: string;
+
+  /** Triage timeout in milliseconds. Default: 2000 */
+  timeoutMs?: number;
+
+  /** Fallback policy when triage fails. Default: "immediate" */
+  fallback?: "immediate";
+
+  /** Optional Ollama base URL (without /v1 required). */
+  baseUrl?: string;
+};
+
+export type InboxQueueTaskCardConfig = {
+  /** Edit a single task card message in place. Default: true */
+  editInPlace?: boolean;
+
+  /** Show a working state update on the task card. Default: true */
+  showProgress?: boolean;
+};
+
+export type InboxQueueWorkerConfig = {
+  /** Enable proactive queued-task worker. Default: true */
+  enabled?: boolean;
+
+  /** Worker poll interval in milliseconds. Default: 5000 */
+  pollIntervalMs?: number;
+
+  /** Max concurrent task executions. Default: 2 */
+  maxConcurrent?: number;
+
+  /** Task execution strategy. Default: "subagent" */
+  executionMode?: "direct" | "subagent" | "codex";
+};
+
 /**
  * Instant Reply Queue configuration.
  *
@@ -53,4 +92,13 @@ export type InboxQueueConfig = {
 
   /** Skip ack for messages that are replies/quotes. Default: false */
   skipAckForReplies?: boolean;
+
+  /** Smart triage settings. */
+  triage?: InboxQueueTriageConfig;
+
+  /** Task-card presentation settings. */
+  taskCard?: InboxQueueTaskCardConfig;
+
+  /** Proactive worker settings for queued tasks. */
+  worker?: InboxQueueWorkerConfig;
 };

@@ -459,6 +459,12 @@ export async function startGatewayServer(
 
   let heartbeatRunner = startHeartbeatRunner({ cfg: cfgAtStart });
 
+  // Start inbox queue worker if enabled
+  if (cfgAtStart.inboxQueue?.enabled) {
+    const { startInboxQueueWorker } = await import("./server-startup-inbox-queue.js");
+    startInboxQueueWorker(cfgAtStart);
+  }
+
   void cron.start().catch((err) => logCron.error(`failed to start: ${String(err)}`));
 
   const execApprovalManager = new ExecApprovalManager();

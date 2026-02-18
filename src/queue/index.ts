@@ -28,8 +28,11 @@ export type {
   InboxItem,
   InboxItemInsert,
   InboxItemStatus,
+  QueueProactiveWorkerConfig,
   ProcessingResult,
   QueueConfig,
+  QueueTaskCardConfig,
+  QueueTriageConfig,
   QueuedMessageContext,
   QueueStats,
 } from "./types.js";
@@ -66,6 +69,49 @@ import { enqueue } from "./inbox.js";
 import { storeLiveContext } from "./live-context.js";
 
 export { takeLiveContext } from "./live-context.js";
+
+export {
+  cancelTask,
+  claimNextPendingTask,
+  closeTaskQueue,
+  createTask,
+  getTaskById,
+  initTaskQueue,
+  listTasks,
+  markTaskCompleted,
+  markTaskFailed,
+  reprioritizeTask,
+  requeueWorkingTasks,
+  setTaskAckMessageId,
+  type TaskEffort,
+  type TaskInsert,
+  type TaskPriority,
+  type TaskRecord,
+  type TaskStatus,
+} from "./tasks.js";
+
+export {
+  buildCompletedTaskCard,
+  buildFailedTaskCard,
+  buildQueuedTaskCard,
+  buildWorkingTaskCard,
+} from "./task-card.js";
+export {
+  formulateQueuedTask,
+  buildTaskFormulatorPrompt,
+  type FormulatedTaskSpec,
+} from "./formulate.js";
+export {
+  classifyWithTriage,
+  type TriageClassification,
+  type TriageConfig,
+  type TriageResolution,
+} from "./triage.js";
+export {
+  isProactiveTaskWorkerRunning,
+  startProactiveTaskWorker,
+  stopProactiveTaskWorker,
+} from "./proactive-worker.js";
 
 /**
  * Enqueue a message for processing.

@@ -41,6 +41,37 @@ export interface QueueConfig {
   dbPath?: string;
 }
 
+export interface QueueTriageConfig {
+  /** Enable smart triage before queueing. */
+  enabled?: boolean;
+  /** Ollama model for triage classification. */
+  model?: string;
+  /** Timeout for triage classification. */
+  timeoutMs?: number;
+  /** Fallback mode when triage is unavailable. */
+  fallback?: "immediate";
+  /** Optional Ollama base URL for triage. */
+  baseUrl?: string;
+}
+
+export interface QueueTaskCardConfig {
+  /** Edit a single task card message in place. */
+  editInPlace?: boolean;
+  /** Show an in-progress working state in the card. */
+  showProgress?: boolean;
+}
+
+export interface QueueProactiveWorkerConfig {
+  /** Enable proactive task execution worker. */
+  enabled?: boolean;
+  /** Poll interval for pending tasks. */
+  pollIntervalMs?: number;
+  /** Max number of concurrent task executions. */
+  maxConcurrent?: number;
+  /** Execution strategy for queued tasks. */
+  executionMode?: "direct" | "subagent" | "codex";
+}
+
 export interface QueueStats {
   pending: number;
   processing: number;

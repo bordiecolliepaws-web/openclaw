@@ -5,6 +5,7 @@ import type { HeartbeatRunner } from "../infra/heartbeat-runner.js";
 import type { PluginServicesHandle } from "../plugins/services.js";
 import { type ChannelId, listChannelPlugins } from "../channels/plugins/index.js";
 import { stopGmailWatcher } from "../hooks/gmail-watcher.js";
+import { stopProactiveTaskWorker } from "../queue/proactive-worker.js";
 import { stopWorker } from "../queue/worker.js";
 
 export function createGatewayCloseHandler(params: {
@@ -70,6 +71,7 @@ export function createGatewayCloseHandler(params: {
     }
     await stopGmailWatcher();
     await stopWorker().catch(() => {});
+    await stopProactiveTaskWorker().catch(() => {});
     params.cron.stop();
     params.heartbeatRunner.stop();
     for (const timer of params.nodePresenceTimers.values()) {
