@@ -84,9 +84,6 @@ export interface QueuedMessageContext {
   guildId?: string;
   channelId?: string;
   threadId?: string;
-
-  // Original handler context (channel-specific)
-  handlerContext?: Record<string, unknown>;
 }
 
 export interface ProcessingResult {

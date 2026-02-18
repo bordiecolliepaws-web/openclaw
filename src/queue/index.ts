@@ -63,16 +63,25 @@ export {
 import type { QueuedMessageContext } from "./types.js";
 // Re-export a convenience function for enqueuing with context
 import { enqueue } from "./inbox.js";
+import { storeLiveContext } from "./live-context.js";
+
+export { takeLiveContext } from "./live-context.js";
 
 /**
  * Enqueue a message for processing.
+ * @param context - Serializable message metadata (stored in SQLite)
+ * @param liveContext - Live handler context (kept in memory, not serialized)
  * Returns the queue item ID.
  */
-export function enqueueMessage(context: QueuedMessageContext): number {
-  return enqueue({
+export function enqueueMessage(context: QueuedMessageContext, liveContext?: unknown): number {
+  const id = enqueue({
     conversationKey: context.conversationKey,
     messagePayload: JSON.stringify(context),
   });
+  if (liveContext !== undefined) {
+    storeLiveContext(id, liveContext);
+  }
+  return id;
 }
 
 /**

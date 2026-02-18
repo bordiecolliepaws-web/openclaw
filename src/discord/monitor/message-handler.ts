@@ -90,7 +90,7 @@ export function createDiscordMessageHandler(params: {
         }
         const cfg = loadConfig();
         if (cfg.inboxQueue?.enabled === true) {
-          await sendMessageDiscord(
+          void sendMessageDiscord(
             `channel:${ctx.message.channelId}`,
             cfg.inboxQueue.ackMessage || "On it — give me a moment.",
             {
@@ -99,32 +99,34 @@ export function createDiscordMessageHandler(params: {
               accountId: params.accountId,
             },
           );
-          enqueueMessage({
-            channel: "discord",
-            accountId: params.accountId,
-            conversationKey: buildConversationKey({
+          enqueueMessage(
+            {
               channel: "discord",
               accountId: params.accountId,
-              targetId: ctx.message.channelId,
+              conversationKey: buildConversationKey({
+                channel: "discord",
+                accountId: params.accountId,
+                targetId: ctx.message.channelId,
+                threadId: ctx.threadChannel?.id ?? undefined,
+              }),
+              body: ctx.messageText,
+              rawBody: ctx.baseText,
+              senderId: ctx.sender.id,
+              senderName: ctx.sender.name ?? undefined,
+              senderUsername: ctx.sender.tag ?? undefined,
+              from: `discord:${ctx.sender.id}`,
+              to: `channel:${ctx.message.channelId}`,
+              sessionKey: ctx.route.sessionKey,
+              messageId: ctx.message.id,
+              timestamp: Date.parse(ctx.message.timestamp) || Date.now(),
+              isGroup: !ctx.isDirectMessage,
+              wasMentioned: ctx.wasMentioned,
+              guildId: ctx.data.guild_id ?? undefined,
+              channelId: ctx.message.channelId,
               threadId: ctx.threadChannel?.id ?? undefined,
-            }),
-            body: ctx.messageText,
-            rawBody: ctx.baseText,
-            senderId: ctx.sender.id,
-            senderName: ctx.sender.name ?? undefined,
-            senderUsername: ctx.sender.tag ?? undefined,
-            from: `discord:${ctx.sender.id}`,
-            to: `channel:${ctx.message.channelId}`,
-            sessionKey: ctx.route.sessionKey,
-            messageId: ctx.message.id,
-            timestamp: Date.parse(ctx.message.timestamp) || Date.now(),
-            isGroup: !ctx.isDirectMessage,
-            wasMentioned: ctx.wasMentioned,
-            guildId: ctx.data.guild_id ?? undefined,
-            channelId: ctx.message.channelId,
-            threadId: ctx.threadChannel?.id ?? undefined,
-            handlerContext: ctx as unknown as Record<string, unknown>,
-          });
+            },
+            ctx,
+          );
           return;
         }
         await processDiscordMessage(ctx);
@@ -173,7 +175,7 @@ export function createDiscordMessageHandler(params: {
       }
       const cfg = loadConfig();
       if (cfg.inboxQueue?.enabled === true) {
-        await sendMessageDiscord(
+        void sendMessageDiscord(
           `channel:${ctx.message.channelId}`,
           cfg.inboxQueue.ackMessage || "On it — give me a moment.",
           {
@@ -182,32 +184,34 @@ export function createDiscordMessageHandler(params: {
             accountId: params.accountId,
           },
         );
-        enqueueMessage({
-          channel: "discord",
-          accountId: params.accountId,
-          conversationKey: buildConversationKey({
+        enqueueMessage(
+          {
             channel: "discord",
             accountId: params.accountId,
-            targetId: ctx.message.channelId,
+            conversationKey: buildConversationKey({
+              channel: "discord",
+              accountId: params.accountId,
+              targetId: ctx.message.channelId,
+              threadId: ctx.threadChannel?.id ?? undefined,
+            }),
+            body: ctx.messageText,
+            rawBody: ctx.baseText,
+            senderId: ctx.sender.id,
+            senderName: ctx.sender.name ?? undefined,
+            senderUsername: ctx.sender.tag ?? undefined,
+            from: `discord:${ctx.sender.id}`,
+            to: `channel:${ctx.message.channelId}`,
+            sessionKey: ctx.route.sessionKey,
+            messageId: ctx.message.id,
+            timestamp: Date.parse(ctx.message.timestamp) || Date.now(),
+            isGroup: !ctx.isDirectMessage,
+            wasMentioned: ctx.wasMentioned,
+            guildId: ctx.data.guild_id ?? undefined,
+            channelId: ctx.message.channelId,
             threadId: ctx.threadChannel?.id ?? undefined,
-          }),
-          body: ctx.messageText,
-          rawBody: ctx.baseText,
-          senderId: ctx.sender.id,
-          senderName: ctx.sender.name ?? undefined,
-          senderUsername: ctx.sender.tag ?? undefined,
-          from: `discord:${ctx.sender.id}`,
-          to: `channel:${ctx.message.channelId}`,
-          sessionKey: ctx.route.sessionKey,
-          messageId: ctx.message.id,
-          timestamp: Date.parse(ctx.message.timestamp) || Date.now(),
-          isGroup: !ctx.isDirectMessage,
-          wasMentioned: ctx.wasMentioned,
-          guildId: ctx.data.guild_id ?? undefined,
-          channelId: ctx.message.channelId,
-          threadId: ctx.threadChannel?.id ?? undefined,
-          handlerContext: ctx as unknown as Record<string, unknown>,
-        });
+          },
+          ctx,
+        );
         return;
       }
       await processDiscordMessage(ctx);

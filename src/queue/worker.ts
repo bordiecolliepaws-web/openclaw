@@ -16,6 +16,7 @@ import {
   markFailed,
   releaseLock,
 } from "./inbox.js";
+import { takeLiveContext } from "./live-context.js";
 
 const DEFAULT_POLL_INTERVAL_MS = 500;
 const DEFAULT_LOCK_TIMEOUT_MS = 5 * 60 * 1000;
@@ -24,6 +25,7 @@ const DEFAULT_MAX_RETRIES = 3;
 export type MessageProcessor = (
   context: QueuedMessageContext,
   item: InboxItem,
+  liveContext?: unknown,
 ) => Promise<ProcessingResult>;
 
 interface WorkerState {
@@ -201,9 +203,12 @@ async function processNextForConversation(conversationKey: string): Promise<void
       return;
     }
 
+    // Retrieve the live (non-serializable) handler context
+    const liveCtx = takeLiveContext(item.id);
+
     // Process the message
     logVerbose(`queue worker: processing ${conversationKey} item ${item.id}`);
-    const result = await processor(context, item);
+    const result = await processor(context, item, liveCtx);
 
     if (result.success) {
       markCompleted(item.id);

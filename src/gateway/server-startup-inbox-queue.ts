@@ -17,18 +17,24 @@ export function startInboxQueueWorker(cfg: OpenClawConfig): void {
     dbPath: inboxQueue?.dbPath,
   };
 
-  const processor: MessageProcessor = async (context, item) => {
+  const processor: MessageProcessor = async (context, item, liveContext) => {
     logVerbose(
-      `inbox queue worker placeholder: processing item ${item.id} for ${context.channel}:${context.conversationKey}`,
+      `inbox queue worker: processing item ${item.id} for ${context.channel}:${context.conversationKey}`,
     );
 
-    const discordCtx = context.handlerContext as DiscordMessagePreflightContext | undefined;
-    if (discordCtx) {
+    if (context.channel === "discord" && liveContext) {
+      const discordCtx = liveContext as DiscordMessagePreflightContext;
       try {
         await processDiscordMessage(discordCtx);
       } catch (err) {
-        logVerbose(`inbox queue worker placeholder: discord processor error: ${String(err)}`);
+        logVerbose(`inbox queue worker: discord processor error: ${String(err)}`);
+        return { success: false, error: String(err), retryable: false };
       }
+    } else if (context.channel === "discord" && !liveContext) {
+      logVerbose(
+        `inbox queue worker: no live context for discord item ${item.id} — cannot process (message arrived before worker started?)`,
+      );
+      return { success: false, error: "No live context available", retryable: false };
     }
 
     return { success: true };
