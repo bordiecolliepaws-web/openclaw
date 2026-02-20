@@ -10,18 +10,37 @@ Built by Jimmy & Bordie 🐕
 
 OpenClaw gives you a personal AI assistant. BetterClaw asks: **how do we make it _actually_ useful?**
 
-Four pillars:
+Six pillars (evolved from [Feb 17 roadmap](#history)):
 
-1. **Memory Context Management** — Right context at the right time
-2. **Constitutional Coding** — Organize user intent into a hierarchy of principles
+1. **Queue / Message Separation** — Triage + async execution ✅
+2. **Memory Context Management** — Right context at the right time
 3. **Proactive Design** — Don't wait to be asked
-4. **Trace & Improve** — Learn from every interaction
+4. **Constitutional Coding** — Organize user intent into a hierarchy of principles
+5. **Trace & Improve** — Learn from every interaction
+6. **Portal** — Mission control UI (ClawDashboard2-inspired)
 
 ---
 
 ## Roadmap
 
-### 🧠 P0: Memory Context Management
+### 📋 P1: Queue / Message Separation ✅
+
+> _Don't make the user wait for heavy work_
+
+**Problem:** User sends a complex request → agent blocks for 30s+ while working. User can't send anything else.
+
+**Solution: Smart Triage + Async Queue**
+
+- Triage layer (Ollama llama3.2:3b, <500ms) classifies: respond now or queue?
+- Immediate → normal OpenClaw flow
+- Queue → main model writes a task spec, stores in SQLite, replies with "📋 Queued: [summary]"
+- Proactive worker picks up queued tasks later
+
+**Status:** ✅ Core built. Circular JSON bug fixed. See [SPEC-smart-queue.md](SPEC-smart-queue.md)
+
+---
+
+### 🧠 P2: Memory Context Management
 
 > _The foundation — everything else depends on this_
 
@@ -46,7 +65,7 @@ Four pillars:
 
 ---
 
-### ⚖️ P1: Constitutional Coding (User Command Hierarchy)
+### ⚖️ P4: Constitutional Coding (User Command Hierarchy)
 
 > _Understand what the user means, not just what they said_
 
@@ -72,7 +91,7 @@ Four pillars:
 
 ---
 
-### 🚀 P2: Proactive Design
+### 🚀 P3: Proactive Design
 
 > _Don't wait to be asked — anticipate and act_
 
@@ -98,7 +117,7 @@ Four pillars:
 
 ---
 
-### 📊 P3: Trace & Improve (Prompt Optimization)
+### 📊 P5: Trace & Improve (Prompt Optimization)
 
 > _Learn from every interaction — RLHF at the system prompt level_
 
@@ -117,6 +136,24 @@ Four pillars:
 - [ ] Outcome classifier (success / correction / ignore / negative feedback)
 - [ ] Prompt variant testing (A/B at the system prompt level)
 - [ ] Automated prompt refinement based on outcome data
+
+---
+
+### 🖥️ P6: Portal (Mission Control)
+
+> _A real dashboard for managing your AI agent_
+
+**Problem:** OpenClaw's web UI is basic. No visibility into queue, memory, agent activity, or constitution.
+
+**Solution:** ClawDashboard2-inspired mission control:
+
+- [ ] Queue viewer (pending/active/completed tasks)
+- [ ] Memory browser (search, view, edit memories)
+- [ ] Agent activity timeline
+- [ ] Constitution editor
+- [ ] Performance metrics (response times, success rates)
+
+**Status:** PAWs Portal v2 prototype built (Feb 18), not yet integrated.
 
 ---
 
@@ -170,6 +207,22 @@ OPENCLAW_GATEWAY_PORT=18790 pnpm gateway:watch
 ## Upstream
 
 Fork of [openclaw/openclaw](https://github.com/openclaw/openclaw). We pull upstream changes periodically and build on top.
+
+---
+
+## History
+
+### Feb 17 — Initial Roadmap
+
+Original 5-point roadmap: queue fix → proactive logic → memory → constitutional coding → portal.
+
+### Feb 18 — Build Sprint
+
+Smart queue SPEC (8 Design Intents), local memory plugin (Ollama + SQLite), PAWs Portal v2 prototype, circular JSON crash fix.
+
+### Feb 20 — Roadmap v2
+
+Expanded to 6 pillars. Added "Trace & Improve." Reframed around: 到底怎麼樣可以更有用 (how to actually be more useful).
 
 ---
 
